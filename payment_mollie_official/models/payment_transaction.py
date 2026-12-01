@@ -114,7 +114,11 @@ class PaymentTransaction(models.Model):
         if self.provider_code != 'mollie':
             return super()._get_specific_rendering_values(processing_values)
 
-        payment_data = self._create_mollie_order_or_payment()
+        # XXX orders api is deprecated by mollie (see
+        # https://docs.mollie.com/docs/orders-overview). force to always use
+        # payments api.
+        # payment_data = self._create_mollie_order_or_payment()
+        payment_data = self._mollie_create_payment_record('payment')
 
         # if checkout links are not present means payment has been done via card token
         # and there is no need to checkout on mollie
