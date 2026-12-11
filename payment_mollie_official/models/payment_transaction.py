@@ -128,25 +128,21 @@ class PaymentTransaction(models.Model):
                 'ref': self.reference
             }
 
-    def _send_refund_request(self, amount_to_refund=None, create_refund_transaction=True):
+    def _send_refund_request(self, amount_to_refund=None):
         """ Override of payment to send a refund request to Authorize.
 
         Note: self.ensure_one()
 
         :param float amount_to_refund: The amount to refund
-        :param bool create_refund_transaction: Whether a refund transaction should be created or not
         :return: The refund transaction if any
         :rtype: recordset of `payment.transaction`
         """
         if self.provider_code != 'mollie':
             return super()._send_refund_request(
                 amount_to_refund=amount_to_refund,
-                create_refund_transaction=create_refund_transaction,
             )
 
-        refund_tx = super()._send_refund_request(
-            amount_to_refund=amount_to_refund, create_refund_transaction=True
-        )
+        refund_tx = super()._send_refund_request(amount_to_refund=amount_to_refund)
         payment_data = self.provider_id._api_mollie_get_payment_data(self.provider_reference, force_payment=True)
         refund_data = self.provider_id._api_mollie_refund(amount_to_refund, self.currency_id.name, payment_data.get('id'))
         refund_tx.provider_reference = refund_data.get('id')
